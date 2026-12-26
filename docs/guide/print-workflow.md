@@ -51,6 +51,31 @@ while **Cancel** closes the dialog without creating a print.
 
 ![Final create step with live printer, component, filament, electricity, and total costs](/screenshots/new-print-review.jpg)
 
+### Import a sliced 3MF file
+
+In the **General** step, choose **Import sliced 3MF file** to fill in the print from your slicer instead of typing
+the values. Slice the plates in Bambu Studio or OrcaSlicer, then choose **Export plate sliced file** or
+**Export all plate sliced file**. The resulting `.gcode.3mf` file holds the estimate for every exported plate, so
+the values reflect your own infill, scale, and printer settings. A project stored with **Save project** does not
+contain these estimates and cannot be imported.
+
+A downloaded print profile can already contain estimates from its author. ezPrint shows the printer they were
+sliced for. If you use another printer or change any setting, slice and export the file yourself first.
+
+![Import result with the plate count, the printer the file was sliced for, and the print name](/screenshots/new-print-import.jpg)
+
+- Every sliced plate becomes one print part with its duration, rounded to minutes, and one line per filament.
+  Plates that were not exported are missing from the file and are not imported.
+- The printer and components chosen for the first part apply to all imported plates. If nothing is chosen and the
+  inventory holds exactly one printer, that printer and its always-used components are selected.
+- A filament is selected only when its material and color identify exactly one inventory record. Otherwise the
+  field stays empty and shows the material and color reported by the slicer.
+- With several hotends, the first one receives the whole duration. Split it yourself before continuing.
+- An empty first part is replaced. Once a filament is selected, imported plates are added after the existing parts.
+
+All values stay editable. The browser reads the file locally; it is neither uploaded nor stored. G-code files and
+3MF files from other slicers are not supported.
+
 ## Edit a draft
 
 A saved draft remains editable at `/prints/:id`. The detail page exposes all fields in one scrollable form. Changes

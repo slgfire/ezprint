@@ -1,10 +1,34 @@
 import type { PrintPartDto } from '#shared/types/prints';
 
+export interface PrintDuration {
+  hours: number;
+  minutes: number;
+}
+export interface PrintFilamentForm {
+  filamentId: string;
+  spoolId: string | undefined;
+  usedGrams: string;
+  /** Material and color reported by the slicer, shown to help choose the matching record. */
+  slicedAs?: string;
+}
+
+/**
+ * Creates the initial hotend rows. An imported duration covers the whole plate, so only the first hotend
+ * receives it; the others start at zero and must be completed by the user instead of inflating the total.
+ */
+export function defaultHotends(componentIds: string[], imported?: PrintDuration) {
+  return (componentIds.length ? componentIds : ['']).map((componentId, index) => ({
+    componentId,
+    ...(imported ? (index === 0 ? imported : { hours: 0, minutes: 0 }) : { hours: 1, minutes: 0 }),
+  }));
+}
+
 export function createPrintPartForm(part?: PrintPartDto) {
   return {
     key: crypto.randomUUID(),
     bambuLinked: part?.bambuLinked ?? false,
     id: part?.id,
+    importedDuration: undefined as PrintDuration | undefined,
     printerId: part?.printerId ?? '',
     buildPlateId: part?.componentUsages.find((entry) => entry.type === 'BUILD_PLATE')?.componentId ?? '',
     hotends: part
@@ -15,16 +39,16 @@ export function createPrintPartForm(part?: PrintPartDto) {
             hours: Math.floor(entry.appliedDurationSeconds / 3600),
             minutes: Math.floor((entry.appliedDurationSeconds % 3600) / 60),
           }))
-      : [{ componentId: '', hours: 1, minutes: 0 }],
+      : defaultHotends([]),
     otherComponentIds:
       part?.componentUsages.filter((entry) => entry.type === 'OTHER').map((entry) => entry.componentId) ?? [],
-    filaments: part
+    filaments: (part
       ? part.filamentUsages.map((entry) => ({
           filamentId: entry.filamentId,
           spoolId: entry.spoolId ?? undefined,
           usedGrams: entry.usedGrams,
         }))
-      : [{ filamentId: '', spoolId: undefined as string | undefined, usedGrams: '1' }],
+      : [{ filamentId: '', spoolId: undefined, usedGrams: '1' }]) as PrintFilamentForm[],
   };
 }
 export type PrintPartForm = ReturnType<typeof createPrintPartForm>;

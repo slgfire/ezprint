@@ -111,12 +111,15 @@
             :key="index"
             class="grid items-start gap-3 rounded-lg border border-default p-3"
             :class="
-              spoolManagementEnabled ? 'md:grid-cols-[1fr_1fr_10rem_auto]' : 'md:grid-cols-[1fr_10rem_auto]'
+              spoolManagementEnabled
+                ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_auto]'
+                : 'md:grid-cols-[minmax(0,1fr)_10rem_auto]'
             "
           >
             <UFormField
               :name="`parts.${partIndex}.filaments.${index}.filamentId`"
               :label="t('nav.filaments')"
+              :help="filament.slicedAs && t('prints.import.slicedAs', { filament: filament.slicedAs })"
               required
             >
               <CommonFilamentSelect v-model="filament.filamentId" class="w-full" />
@@ -178,7 +181,7 @@ function addFilament() {
 async function applyComponentDefaults() {
   const printerId = form.value.printerId;
   form.value.buildPlateId = '';
-  form.value.hotends = [{ componentId: '', hours: 1, minutes: 0 }];
+  form.value.hotends = defaultHotends([], form.value.importedDuration);
   form.value.otherComponentIds = [];
   let defaults;
   try {
@@ -190,9 +193,7 @@ async function applyComponentDefaults() {
   if (form.value.printerId !== printerId) return;
   form.value.buildPlateId ||= defaults.buildPlateId;
   if (!form.value.hotends.some((entry) => entry.componentId))
-    form.value.hotends = defaults.hotendIds.length
-      ? defaults.hotendIds.map((componentId) => ({ componentId, hours: 1, minutes: 0 }))
-      : [{ componentId: '', hours: 1, minutes: 0 }];
+    form.value.hotends = defaultHotends(defaults.hotendIds, form.value.importedDuration);
   if (!form.value.otherComponentIds.length) form.value.otherComponentIds = defaults.otherComponentIds;
 }
 </script>

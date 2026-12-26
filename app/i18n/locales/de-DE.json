@@ -259,7 +259,18 @@
     "costPerUnit": "Kosten pro Stück",
     "part": "Teildruck {number}",
     "addPart": "Teildruck hinzufügen",
-    "removePart": "Teildruck {number} entfernen"
+    "removePart": "Teildruck {number} entfernen",
+    "import": {
+      "label": "Geslicete 3MF-Datei importieren",
+      "help": "Aus Bambu Studio oder OrcaSlicer als geslicete Datei exportiert (.gcode.3mf). Übernimmt Dauer und Material pro Druckplatte; die Datei bleibt in deinem Browser.",
+      "done": "{count} Druckplatte(n) importiert. Bitte Drucker, Druckplatte und Filamente prüfen.",
+      "invalid": "Diese Datei konnte nicht als geslicete 3MF-Datei gelesen werden.",
+      "notSliced": "Diese Datei enthält kein Slicing-Ergebnis. Ein normal gespeichertes Projekt enthält keines: Slice die Druckplatten und exportiere sie im Slicer als geslicete Datei (.gcode.3mf).",
+      "failed": "Der Bestand konnte nicht geladen werden. Bitte erneut versuchen.",
+      "tooMany": "Ein Druck kann höchstens 100 Teildrucke enthalten.",
+      "slicedAs": "Aus dem Slicer: {filament}",
+      "slicedFor": "Die Werte wurden für {printer} gesliced und gelten nur für diesen Drucker und diese Einstellungen."
+    }
   },
   "dashboard": {
     "period": "Berichtszeitraum",

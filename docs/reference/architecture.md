@@ -23,6 +23,7 @@ health do not.
 Prisma uses the synchronous Better-SQLite3 adapter, so writes and setup target one process and one container
 replica. Startup applies migrations and Nitro shutdown disconnects Prisma. See [Deployment](/operations/deployment).
 
-The current scope excludes multi-user roles, cloud synchronization, multiple currencies per instance, slicer
-imports, quotes and invoices, email password reset, and horizontal scaling. Extensions should add versioned domain
+The current scope excludes multi-user roles, cloud synchronization, multiple currencies per instance, G-code
+imports, quotes and invoices, email password reset, and horizontal scaling. Sliced 3MF files are read only in the
+browser to prefill the create form; the API receives ordinary print input. Extensions should add versioned domain
 contracts instead of mutating historical snapshots.

@@ -25,6 +25,7 @@
         }"
       >
         <template #general>
+          <ModulesPrintsCreateSliceImport class="mb-5" :parts="form.parts" @imported="applyImport" />
           <div class="grid gap-4 md:grid-cols-2">
             <UFormField name="name" :label="t('master.name')" required>
               <UInput v-model="form.name" class="w-full" icon="i-tabler-tag" autofocus />
@@ -158,6 +159,7 @@ import type { StepperItem } from '@nuxt/ui';
 import type { PrintCalculationResult } from '#shared/domain/print-calculation';
 import { multipartPrintDraftFormSchema } from '#shared/schemas/prints';
 import type { PrintJobDto } from '#shared/types/prints';
+import type { PrintPartForm } from '~/utils/print-parts';
 
 const emit = defineEmits<{
   created: [print: PrintJobDto];
@@ -178,6 +180,7 @@ const { enabled: spoolManagementEnabled, load: loadSpoolManagement } = useSpoolM
 const { load: loadFeatures, printSeriesEnabled } = useFeatures();
 const formRef = ref<{
   validate: (options: { name?: string[] }) => Promise<unknown>;
+  clear: () => void;
 } | null>(null);
 const currentStep = ref(0);
 const loading = ref(true);
@@ -217,6 +220,14 @@ const fieldsByStep = computed(() => [
   form.parts.map((_, index) => `parts.${index}.hotends`),
   form.parts.flatMap((_, index) => [`parts.${index}.otherComponentIds`, `parts.${index}.filaments`]),
 ]);
+
+function applyImport(result: { name: string; parts: PrintPartForm[]; replace: boolean }) {
+  form.name ||= result.name;
+  if (result.replace) form.parts = result.parts;
+  else form.parts.push(...result.parts);
+  // Drop messages for fields that were empty before the import; each step validates again.
+  formRef.value?.clear();
+}
 
 function payload() {
   return {
@@ -271,7 +282,11 @@ async function preview() {
     error.value = '';
   } catch (reason) {
     costs.value = null;
-    error.value = reason instanceof Error ? reason.message : String(reason);
+    // The server resolves a single matching spool itself; until the user picks one of several, this is no failure.
+    const awaitingSpool =
+      (reason as { data?: { data?: { code?: string } } }).data?.data?.code === 'INVALID_SPOOL' &&
+      form.parts.some((part) => part.filaments.some((entry) => !entry.spoolId));
+    error.value = awaitingSpool ? '' : reason instanceof Error ? reason.message : String(reason);
   } finally {
     previewPending.value = false;
   }

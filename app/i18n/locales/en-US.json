@@ -259,7 +259,18 @@
     "costPerUnit": "Cost per unit",
     "part": "Part {number}",
     "addPart": "Add print part",
-    "removePart": "Remove part {number}"
+    "removePart": "Remove part {number}",
+    "import": {
+      "label": "Import sliced 3MF file",
+      "help": "Exported from Bambu Studio or OrcaSlicer with “Export plate sliced file” (.gcode.3mf). Fills in duration and material for each plate; the file stays in your browser.",
+      "done": "Imported {count} plate(s). Check printer, build plate, and filaments.",
+      "invalid": "This file could not be read as a sliced 3MF file.",
+      "notSliced": "This file has no slicing result. A normally saved project does not contain one: slice the plates, then use “Export plate sliced file” or “Export all plate sliced file” in the slicer.",
+      "failed": "The inventory could not be loaded. Try again.",
+      "tooMany": "A print can contain at most 100 parts.",
+      "slicedAs": "From slicer: {filament}",
+      "slicedFor": "The values were sliced for {printer} and only apply to that printer and those settings."
+    }
   },
   "dashboard": {
     "period": "Reporting period",

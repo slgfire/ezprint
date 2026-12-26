@@ -6,6 +6,7 @@ import { assertSafeTestDatabaseUrl } from '../utils/test-database';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { createSliced3mf } from '../utils/sliced-3mf';
 
 const appPort = process.env.PRINT_COST_SCREENSHOT_APP_PORT ?? '3001';
 const integrationPort = Number(process.env.PRINT_COST_SCREENSHOT_INTEGRATION_PORT ?? '3003');
@@ -362,6 +363,15 @@ test('regenerates every application screenshot used by the documentation', async
   await page.goto('/prints?create=true');
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('New print', { exact: true })).toBeVisible();
+  await dialog.getByLabel('Import sliced 3MF file').setInputFiles({
+    name: 'Desk Organizer.gcode.3mf',
+    mimeType: 'model/3mf',
+    buffer: await createSliced3mf(),
+  });
+  await expect(dialog.getByText('Imported 2 plate(s).', { exact: false })).toBeVisible();
+  await capture(page, 'new-print-import.jpg');
+  await page.goto('/prints?create=true');
+  await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('');
   await dialog.getByLabel('Name', { exact: true }).fill('Architectural Lamp Preview');
   await dialog.getByLabel('Quantity', { exact: true }).fill('3');
   await dialog.getByLabel('Sales value', { exact: true }).fill('12');
