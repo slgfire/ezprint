@@ -34,7 +34,7 @@ in historical usages but is not available for a new calculation.
 ## Scan a barcode
 
 Select **Scan barcode** on the filaments page and take a photo of the product barcode on the box, or type its number.
-On a phone or tablet, **Open camera** starts the rear camera directly. This also works without HTTPS.
+On a phone or tablet, **Open camera** starts the rear camera directly. Signing in to a production deployment from a phone requires HTTPS, for example through a TLS reverse proxy.
 The photo is read in the browser and is not uploaded or stored.
 
 ![Barcode dialog with a recognized filament box and its suggested filament](/screenshots/filament-barcode.jpg)
