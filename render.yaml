@@ -1,0 +1,11 @@
+# Test deployment only, not part of the pull request. Data is lost on every restart.
+services:
+  - type: web
+    name: ezprint-test
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: render-test
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: off
