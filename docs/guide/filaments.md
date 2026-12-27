@@ -37,6 +37,12 @@ Select **Scan barcode** on the filaments page and take a photo of the product ba
 On a phone or tablet, **Open camera** starts the rear camera directly. This also works without HTTPS.
 The photo is read in the browser and is not uploaded or stored.
 
+![Barcode dialog with a recognized filament box and its suggested filament](/screenshots/filament-barcode.jpg)
+
+| Filaments on a phone                                                                        | Barcode scan with the phone camera                                                                                     |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ![Filaments page on a phone with the Scan barcode button](/screenshots/filaments-phone.jpg) | ![Barcode dialog on a phone with the Open camera button and a recognized box](/screenshots/filament-barcode-phone.jpg) |
+
 - **Known code:** manufacturer, material, color, and net weight are suggested. Check them and add the purchase price;
   barcodes never contain a price.
 - **Unknown code:** fill in the filament once, or assign the code to an existing filament. ezPrint recognizes the box

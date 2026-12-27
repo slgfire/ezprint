@@ -14,6 +14,8 @@ interface.
 - Calculate printer, component, filament, and electricity costs with decimal arithmetic.
 - Keep completed calculations reproducible through immutable, versioned snapshots.
 - Manage customers, printers, components, filaments, and draft print jobs from a responsive UI.
+- Import print duration and materials from sliced Bambu Studio and OrcaSlicer 3MF files.
+- Add filaments by scanning the barcode on the box, also with the phone camera.
 - Find prints and inventory through the global application search.
 - Explore and try the complete HTTP API through the built-in Scalar reference at `/api-reference`.
 - Run the application as a single container with SQLite persistence, migrations, and a health check.
