@@ -18,6 +18,8 @@ export async function barcodePhoto(
     transform?: string;
     blur?: number;
     barWidth?: number;
+    /** Percentage of the code height cut off at the bottom, like the low bars on many boxes. */
+    cut?: number;
     lighting?: string;
     background?: string;
     quality?: number;
@@ -31,7 +33,7 @@ export async function barcodePhoto(
     await page.setContent(`<style>
       body { margin: 0; height: 1200px; background: ${options.background ?? '#b98d5b'}; display: grid; place-items: center; overflow: hidden; }
       main { transform: ${options.transform ?? 'rotate(6deg)'}; filter: blur(${options.blur ?? 1}px); background: #f4f1ea; padding: 60px; }
-      svg { display: block; zoom: ${(options.barWidth ?? 450) / 450}; margin: 30px; }px; height: auto; margin: 30px; }
+      svg { display: block; clip-path: inset(0 0 ${options.cut ?? 0}% 0); zoom: ${(options.barWidth ?? 450) / 450}; margin: 30px; }px; height: auto; margin: 30px; }
       div { position: fixed; inset: 0; background: ${options.lighting ?? 'none'}; mix-blend-mode: multiply; }
     </style><main><h1>Synthetic filament box</h1>${labels.join('')}</main><div></div>`);
     return await page.screenshot({ type: 'jpeg', quality: options.quality ?? 75 });

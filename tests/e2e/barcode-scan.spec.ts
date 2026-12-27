@@ -3,6 +3,8 @@ import { barcodePhoto } from '../utils/barcode-photo';
 
 const batch = { text: 'AB12345678', format: 'Code128' } as const;
 
+type ParametersAfterBrowser = Parameters<typeof barcodePhoto> extends [unknown, ...infer Rest] ? Rest : never;
+
 test('creates and recognizes filaments from barcode photos', async ({ page, browser }) => {
   await page.goto('/');
   const setupHeading = page.getByRole('heading', { name: 'Ersteinrichtung' });
@@ -33,11 +35,11 @@ test('creates and recognizes filaments from barcode photos', async ({ page, brow
   await page.getByRole('button', { name: 'Scan barcode', exact: true }).click();
   const dialog = page.getByRole('dialog').first();
   const photo = dialog.getByLabel('Take or choose a photo');
-  const upload = async (codes: Parameters<typeof barcodePhoto>[1]) =>
+  const upload = async (...[codes, options]: ParametersAfterBrowser) =>
     photo.setInputFiles({
       name: 'box.jpg',
       mimeType: 'image/jpeg',
-      buffer: await barcodePhoto(browser, codes),
+      buffer: await barcodePhoto(browser, codes, options),
     });
 
   await upload([batch]);
@@ -61,7 +63,8 @@ test('creates and recognizes filaments from barcode photos', async ({ page, brow
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog.getByText('You can scan the next box.', { exact: false })).toBeVisible();
 
-  await upload([{ text: '6975337032106', format: 'EAN13' }]);
+  // Bambu Lab prints the number as a low Code 128, which a slight tilt makes hard to read.
+  await upload([{ text: '6975337032106', format: 'Code128' }], { cut: 65, transform: 'rotate(-13deg)' });
   await expect(
     dialog.getByText('Already in your inventory: Bambu Lab PLA Metal - Copper Brown'),
   ).toBeVisible();

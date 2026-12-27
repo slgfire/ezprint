@@ -22,15 +22,14 @@ function drawPixels(bitmap: ImageBitmap, maxSide: number, degrees: number): Imag
 }
 
 /**
- * The reader finds codes up to about 30 degrees off each axis, so one diagonal pass covers the rest. Phone photos
- * are larger than usually needed; the full resolution is only used for codes that are small in the picture.
+ * The reader scans along straight lines, which must cross every bar. Labels often have very low bars, so even a
+ * slight tilt breaks that. Steps of 15 degrees keep each code within 7.5 degrees of a line; the reader itself also
+ * tries every picture turned by 90 degrees. Phone photos are larger than usually needed, so the full resolution
+ * is only used for codes that are small in the picture.
  */
-const PASSES = [
-  { maxSide: 1600, degrees: 0 },
-  { maxSide: 1600, degrees: 45 },
-  { maxSide: 3200, degrees: 0 },
-  { maxSide: 3200, degrees: 45 },
-];
+const PASSES = [1600, 3200].flatMap((maxSide) =>
+  [0, 15, 75, 30, 60, 45].map((degrees) => ({ maxSide, degrees })),
+);
 
 /** `otherOnly` tells a photo of a batch or shipping code apart from one without any readable code. */
 export interface BarcodeReading {
@@ -68,6 +67,8 @@ export async function readBarcodes(file: Blob): Promise<BarcodeReading> {
     for (const { maxSide, degrees } of PASSES) {
       // A larger pass brings nothing new when the photo itself is small.
       if (maxSide > 1600 && Math.max(bitmap.width, bitmap.height) <= 1600) break;
+      // Keep the page responsive between passes.
+      await new Promise((resolve) => setTimeout(resolve));
       const pixels = drawPixels(bitmap, maxSide, degrees);
       flattenLighting(pixels);
       const results = await decode(pixels, {
