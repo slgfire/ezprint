@@ -111,6 +111,19 @@ export const filamentSchema = z.object({
   note: optionalText,
 });
 
+export const barcodeSchema = z
+  .string()
+  .max(100)
+  .transform((value, context) => {
+    const code = normalizeBarcode(value);
+    if (code) return code;
+    context.addIssue({ code: 'custom', message: 'Invalid barcode' });
+    return z.NEVER;
+  });
+export const filamentCreateSchema = filamentSchema.extend({ barcode: barcodeSchema.optional() });
+export const barcodeLookupSchema = z.object({ code: barcodeSchema });
+export const barcodeAssignmentSchema = barcodeLookupSchema.extend({ filamentId: z.string().min(1) });
+
 export const archiveSchema = z.object({ archived: z.boolean() });
 const queryBoolean = z.preprocess(
   (value) => (value === 'true' ? true : value === 'false' || value === undefined ? false : value),

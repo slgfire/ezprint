@@ -182,6 +182,19 @@ defineRouteMeta({
               purchasePrice: { $ref: '#/components/schemas/Decimal' },
               netWeightGrams: { $ref: '#/components/schemas/Decimal' },
               note: { type: ['string', 'null'], maxLength: 2000 },
+              barcode: {
+                type: 'string',
+                maxLength: 100,
+                description: 'Product barcode to remember. Only used when creating a filament.',
+              },
+            },
+          },
+          FilamentBarcodeInput: {
+            type: 'object',
+            required: ['code', 'filamentId'],
+            properties: {
+              code: { type: 'string', maxLength: 100 },
+              filamentId: { type: 'string' },
             },
           },
           PrintPartInput: {

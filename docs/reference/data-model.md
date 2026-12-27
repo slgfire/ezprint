@@ -10,6 +10,8 @@ description: Prisma models, relationships, archiving, decimal serialization, and
 `Manufacturer`; components reference one optionally. `PrinterComponent` represents printer/component compatibility.
 Filaments store a required descriptive color name and `#RRGGBB` value; their display name is derived from the
 manufacturer, material, and color name.
+`FilamentBarcode` maps a normalized product number to exactly one filament and is removed with it. The bundled barcode
+catalog is a read-only server asset, not a database table.
 The `Component.alwaysUsed` flag controls compatible defaults in new print forms without making those selections
 mandatory.
 

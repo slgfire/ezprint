@@ -33,7 +33,7 @@
         v-model="form.initialNetWeightGrams"
         type="number"
         min="0.000001"
-        step="0.01"
+        step="any"
         class="w-full"
         icon="i-tabler-scale"
         :readonly="editing"
@@ -64,17 +64,22 @@
 import { spoolSchema } from '#shared/schemas/spools';
 import type { SpoolDto } from '#shared/types/spools';
 
-const props = defineProps<{ value?: SpoolDto; initialFilamentId?: string }>();
+const props = defineProps<{
+  value?: SpoolDto;
+  initialFilamentId?: string;
+  suggestion?: { code: string; purchasePrice: string; initialNetWeightGrams: string };
+}>();
 const emit = defineEmits<{ saved: [spool: SpoolDto] }>();
 const { t } = useI18n();
 const editing = computed(() => Boolean(props.value));
 const saving = ref(false);
 const error = ref('');
 const form = reactive({
-  code: props.value?.code ?? '',
+  code: props.value?.code ?? props.suggestion?.code ?? '',
   filamentId: props.value?.filamentId ?? props.initialFilamentId ?? '',
-  purchasePrice: props.value?.purchasePrice ?? '0',
-  initialNetWeightGrams: props.value?.initialNetWeightGrams ?? '1000',
+  purchasePrice: props.value?.purchasePrice ?? props.suggestion?.purchasePrice ?? '0',
+  initialNetWeightGrams:
+    props.value?.initialNetWeightGrams ?? props.suggestion?.initialNetWeightGrams ?? '1000',
   location: props.value?.location ?? '',
   purchaseLot: props.value?.purchaseLot ?? '',
   acquiredAt: props.value?.acquiredAt ?? '',

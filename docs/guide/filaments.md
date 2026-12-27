@@ -30,3 +30,21 @@ filament name as a read-only summary derived from the selected manufacturer, mat
 
 Use the standard search, create, edit, archive, restore, and safe-delete actions. Archived filament remains visible
 in historical usages but is not available for a new calculation.
+
+## Scan a barcode
+
+Select **Scan barcode** on the filaments page and take a photo of the product barcode on the box, or type its number.
+The photo is read in the browser and is not uploaded or stored.
+
+- **Known code:** manufacturer, material, color, and net weight are suggested. Check them and add the purchase price;
+  barcodes never contain a price.
+- **Unknown code:** fill in the filament once, or assign the code to an existing filament. ezPrint recognizes the box
+  the next time.
+- **Filament already in your inventory:** with spool management enabled, add another spool directly.
+
+Only standardized product numbers (EAN, UPC, or GTIN) with a valid check digit are accepted. Batch and shipping codes
+differ from box to box, so they are ignored. If a photo is not recognized, move closer, avoid blur, or type the number
+printed below the bars.
+
+Suggestions come from a copy of the [Open Filament Database](https://openfilamentdatabase.org) bundled with ezPrint, so
+no internet connection is needed. Coverage varies by brand, and entries can be missing or outdated.
