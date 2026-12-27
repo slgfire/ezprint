@@ -12,4 +12,5 @@ prisma/generated
 *.db-journal
 *.db-shm
 *.db-wal
+*.filament-catalog.json*
 .env

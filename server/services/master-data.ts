@@ -5,6 +5,7 @@ import {
   archiveSchema,
   componentSchema,
   customerSchema,
+  filamentCreateSchema,
   filamentSchema,
   listQuerySchema,
   componentListQuerySchema,
@@ -88,7 +89,7 @@ function componentDto(value: ComponentWithRelations) {
 }
 
 type FilamentWithManufacturer = Prisma.FilamentGetPayload<{ include: { manufacturer: true } }>;
-function filamentDto(value: FilamentWithManufacturer) {
+export function filamentDto(value: FilamentWithManufacturer) {
   return {
     ...baseDto(value),
     manufacturerId: value.manufacturerId,
@@ -289,7 +290,7 @@ export async function createResource(resource: Resource, input: unknown) {
       }),
     );
   }
-  const data = parseBody(filamentSchema, input);
+  const { barcode, ...data } = parseBody(filamentCreateSchema, input);
   const manufacturer = await ensureActiveManufacturer(data.manufacturerId);
   const settings = await db.appSettings.findUniqueOrThrow({ where: { id: 1 } });
   return filamentDto(
@@ -297,6 +298,9 @@ export async function createResource(resource: Resource, input: unknown) {
       data: {
         ...data,
         name: `${manufacturer!.name} ${data.material} - ${data.colorName}`,
+        ...(barcode
+          ? { barcodes: { connectOrCreate: { where: { code: barcode }, create: { code: barcode } } } }
+          : {}),
         ...(settings.spoolManagementEnabled
           ? {
               spools: {

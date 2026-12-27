@@ -47,6 +47,7 @@ session cookie in its cookie jar. The committed collection contains no credentia
 | `GET/PATCH/DELETE /api/components/:id`    | Yes      | Read, replace/archive, or safely delete                               |
 | `GET/POST /api/filaments`                 | Yes      | Paginated list or create                                              |
 | `GET/PATCH/DELETE /api/filaments/:id`     | Yes      | Read, replace/archive, or safely delete                               |
+| `GET/PUT /api/filament-barcodes`          | Yes      | Look up a product barcode or assign it to a filament                  |
 | `POST /api/prints/calculate`              | Yes      | Preview a print-draft DTO without persistence                         |
 | `GET/POST /api/prints`                    | Yes      | Filtered list or create a draft                                       |
 | `GET/PATCH /api/prints/:id`               | Yes      | Read or update draft data, workflow, payment, or `{ archived }`       |
@@ -73,6 +74,10 @@ Inventory PATCH replaces its editable DTO; `{ archived: boolean }` only changes 
 accepts `{ status }` or `{ paid }`. Leaving `DRAFT` finalizes the cost snapshot, finalized prints cannot return to
 `DRAFT`, and `{ paid: true }` records a server-generated `paidAt` timestamp while `false` clears it. Authoritative
 schemas are in [`shared/schemas`](https://github.com/tobiaswaelde/ezprint/tree/main/shared/schemas).
+
+`GET /api/filament-barcodes?code=…` returns `{ code, filament, matches, catalogAvailable }`: the normalized code, the assigned filament or `null`, suggestions from the Open Filament Database for codes without an assigned filament, and whether that catalog could be loaded. `PUT /api/filament-barcodes` takes `{ code, filamentId }` and replaces
+an existing assignment. `POST /api/filaments` accepts an optional `barcode` that is assigned to the new filament. Codes
+must be GTIN-8, -12, -13, or -14 with a valid check digit.
 
 Printer, component, and filament inputs reference shared manufacturers with `manufacturerId`. Printer and filament
 references are required; component references are optional. For compatibility, printer requests may still send the

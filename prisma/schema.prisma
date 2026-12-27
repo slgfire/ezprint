@@ -157,11 +157,22 @@ model Filament {
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
   usages         PrintFilamentUsage[]
+  barcodes       FilamentBarcode[]
 
   @@index([name])
   @@index([manufacturerId])
   @@index([material])
   @@index([archivedAt])
+}
+
+/// Product barcode remembered for a filament. A code identifies a product, not a single spool.
+model FilamentBarcode {
+  code       String   @id
+  filamentId String
+  filament   Filament @relation(fields: [filamentId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([filamentId])
 }
 
 model PrintJob {
