@@ -269,7 +269,11 @@
       "failed": "Der Bestand konnte nicht geladen werden. Bitte erneut versuchen.",
       "tooMany": "Ein Druck kann höchstens 100 Teildrucke enthalten.",
       "slicedAs": "Aus dem Slicer: {filament}",
-      "slicedFor": "Die Werte wurden für {printer} gesliced und gelten nur für diesen Drucker und diese Einstellungen."
+      "slicedFor": "Die Werte wurden für {printer} gesliced und gelten nur für diesen Drucker und diese Einstellungen.",
+      "createFilament": "Fehlendes Filament anlegen",
+      "checkFilament": "Aus der geslicten Datei vorausgefüllt. Ergänze den Farbnamen und prüfe den Preis.",
+      "slicerPrice": "Der Preis stammt aus dem Slicer-Profil, gilt für 1 kg und muss nicht deinem Kaufpreis entsprechen.",
+      "slicerVendor": "Der Slicer nennt {vendor} als Hersteller."
     }
   },
   "dashboard": {

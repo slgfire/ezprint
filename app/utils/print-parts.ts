@@ -4,12 +4,21 @@ export interface PrintDuration {
   hours: number;
   minutes: number;
 }
+/** Filament from a sliced file that has no matching inventory record. */
+export interface MissingFilament {
+  vendor: string | null;
+  material: string;
+  colorHex: string;
+  pricePerKg: string | null;
+}
 export interface PrintFilamentForm {
   filamentId: string;
   spoolId: string | undefined;
   usedGrams: string;
   /** Material and color reported by the slicer, shown to help choose the matching record. */
   slicedAs?: string;
+  /** Values for creating the record when the inventory holds no candidate. */
+  missing?: MissingFilament;
 }
 
 /**

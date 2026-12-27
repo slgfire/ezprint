@@ -123,6 +123,12 @@
               required
             >
               <CommonFilamentSelect v-model="filament.filamentId" class="w-full" />
+              <ModulesPrintsCreateSlicedFilamentCreate
+                v-if="filament.missing && !filament.filamentId"
+                class="mt-2"
+                :missing="filament.missing"
+                @created="emit('filamentCreated', filament.missing, $event)"
+              />
             </UFormField>
             <UFormField
               v-if="spoolManagementEnabled"
@@ -164,10 +170,13 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { PrintPartForm } from '~/utils/print-parts';
+import type { MissingFilament, PrintPartForm } from '~/utils/print-parts';
 defineProps<{ partIndex: number; section?: 'general' | 'hotends' | 'materials' }>();
 const form = defineModel<PrintPartForm>({ required: true });
-const emit = defineEmits<{ error: [message: string] }>();
+const emit = defineEmits<{
+  error: [message: string];
+  filamentCreated: [missing: MissingFilament, filamentId: string];
+}>();
 const { t } = useI18n();
 const { enabled: spoolManagementEnabled } = useSpoolManagement();
 function addHotend() {

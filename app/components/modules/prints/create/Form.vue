@@ -123,6 +123,7 @@
                 :part-index="index"
                 section="materials"
                 @error="error = $event"
+                @filament-created="(missing, id) => assignCreatedFilament(form.parts, missing, id)"
               />
             </UCard>
           </div>

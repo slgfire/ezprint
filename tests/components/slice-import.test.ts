@@ -1,15 +1,21 @@
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import MasterDataDialog from '../../app/components/modules/master-data/Dialog.vue';
+import SlicedFilamentCreate from '../../app/components/modules/prints/create/SlicedFilamentCreate.vue';
 import SliceImport from '../../app/components/modules/prints/create/SliceImport.vue';
 import { createPrintPartForm, defaultHotends } from '../../app/utils/print-parts';
-import { createPartFromPlate, matchFilament } from '../../app/utils/sliced-print-parts';
+import {
+  assignCreatedFilament,
+  createPartFromPlate,
+  matchFilament,
+} from '../../app/utils/sliced-print-parts';
 import {
   parseSliceInfo,
   printNameFromFile,
   readSliced3mf,
-  readSlicedPrinterModel,
+  readSlicerSettings,
 } from '../../app/utils/sliced-3mf';
-import { createSliced3mf, sliceInfo } from '../utils/sliced-3mf';
+import { createSliced3mf, projectSettings, sliceInfo } from '../utils/sliced-3mf';
 
 function filament(id: string, material: string, colorHex: string) {
   return { id, name: id, archivedAt: null, material, colorHex };
@@ -45,14 +51,14 @@ describe('reading sliced 3MF files', () => {
         index: 1,
         durationSeconds: 5430,
         filaments: [
-          { material: 'PLA', colorHex: '#0000FF', usedGrams: '12.25' },
-          { material: 'PETG', colorHex: '#FF0000', usedGrams: '10.5' },
+          { id: 1, material: 'PLA', colorHex: '#0000FF', usedGrams: '12.25' },
+          { id: 2, material: 'PETG', colorHex: '#FF0000', usedGrams: '10.5' },
         ],
       },
       {
         index: 3,
         durationSeconds: 20,
-        filaments: [{ material: 'PLA', colorHex: '#0000FF', usedGrams: '0.4' }],
+        filaments: [{ id: 1, material: 'PLA', colorHex: '#0000FF', usedGrams: '0.4' }],
       },
     ]);
   });
@@ -71,8 +77,28 @@ describe('reading sliced 3MF files', () => {
     await expect(readSliced3mf(file)).rejects.toMatchObject({ code: 'invalid' });
   });
   it('reads the printer model and tolerates its absence', async () => {
-    expect(await readSlicedPrinterModel(new Blob([await createSliced3mf()]))).toBe('Synthetic Printer');
-    expect(await readSlicedPrinterModel(new Blob(['not a zip']))).toBeNull();
+    expect(await readSlicerSettings(new Blob([await createSliced3mf()]))).toEqual({
+      printerModel: 'Synthetic Printer',
+      filaments: [],
+    });
+    expect(await readSlicerSettings(new Blob(['not a zip']))).toEqual({ printerModel: null, filaments: [] });
+  });
+  it('reads filament profiles and ignores missing, zero, or malformed values', async () => {
+    const read = async (settings: object) =>
+      (await readSlicerSettings(new Blob([await createSliced3mf(sliceInfo, { settings })]))).filaments;
+    expect(await read(projectSettings)).toEqual([
+      {
+        type: 'PLA',
+        vendor: 'Synthetic Maker',
+        profile: 'Synthetic PLA Matte @Printer',
+        pricePerKg: '24.99',
+      },
+      { type: 'PETG', vendor: null, profile: 'Generic PETG @Printer', pricePerKg: null },
+      { type: 'PLA', vendor: null, profile: 'Generic PLA', pricePerKg: '20' },
+    ]);
+    expect(await read({ filament_type: ['PLA'], filament_vendor: 'text', filament_cost: ['-1'] })).toEqual([
+      { type: 'PLA', vendor: null, profile: '', pricePerKg: null },
+    ]);
   });
   it('derives the print name from the file name', () => {
     expect(printNameFromFile('Box v2.gcode.3mf')).toBe('Box v2');
@@ -81,7 +107,7 @@ describe('reading sliced 3MF files', () => {
 });
 
 describe('creating parts from plates', () => {
-  const line = { material: 'PLA', colorHex: '#0000FF', usedGrams: '1' };
+  const line = { id: 1, material: 'PLA', colorHex: '#0000FF', usedGrams: '1' };
   it('selects a filament only when the match is unambiguous', () => {
     expect(matchFilament(line, [blue, red])).toBe('blue');
     expect(matchFilament({ ...line, material: 'PETG', colorHex: '#FF0000' }, [blue, red])).toBe('red');
@@ -121,6 +147,111 @@ describe('creating parts from plates', () => {
       { componentId: 'h1', hours: 1, minutes: 0 },
       { componentId: 'h2', hours: 1, minutes: 0 },
     ]);
+  });
+});
+
+describe('missing filaments', () => {
+  const line = { id: 1, material: 'PLA', colorHex: '#0000FF', usedGrams: '1' };
+  const matte = {
+    type: 'PLA',
+    vendor: 'Synthetic Maker',
+    profile: 'Synthetic PLA Matte @Printer',
+    pricePerKg: '24.99',
+  };
+  const part = (
+    lines: (typeof line)[],
+    inventory: ReturnType<typeof filament>[],
+    settings = [matte],
+    spoolManagementEnabled = true,
+  ) =>
+    createPartFromPlate({ index: 1, durationSeconds: 60, filaments: lines }, inventory, {
+      settings,
+      spoolManagementEnabled,
+    });
+
+  it('suggests a record from the slicer profile only when nothing matches', () => {
+    expect(part([line], []).filaments[0]).toMatchObject({
+      filamentId: '',
+      slicedAs: 'Synthetic Maker · PLA Matte · #0000FF',
+      missing: { vendor: 'Synthetic Maker', material: 'PLA Matte', colorHex: '#0000FF', pricePerKg: '24.99' },
+    });
+    expect(part([line], [blue]).filaments[0]).toMatchObject({ filamentId: 'blue', missing: undefined });
+    const twice = [blue, filament('blue-2', 'PLA', '#0000FF')];
+    expect(part([line], twice).filaments[0]).toMatchObject({ filamentId: '', missing: undefined });
+    expect(
+      part([{ ...line, colorHex: null as unknown as string }], []).filaments[0]!.missing,
+    ).toBeUndefined();
+  });
+  it('does not confuse variants of one material', () => {
+    const basic = filament('basic', 'PLA Basic', '#0000FF');
+    const other = filament('matte', 'PLA Matte', '#0000FF');
+    expect(part([line], [basic]).filaments[0]).toMatchObject({
+      filamentId: '',
+      missing: { material: 'PLA Matte' },
+    });
+    expect(part([line], [basic, other]).filaments[0]!.filamentId).toBe('matte');
+  });
+  it.each([
+    [{ ...matte, profile: 'My PLA for boxes' }, 'PLA'],
+    [{ ...matte, profile: 'Synthetic Maker PLA-CF' }, 'PLA'],
+    [{ ...matte, profile: 'Synthetic Maker PLA Silk' }, 'PLA Silk'],
+    [{ ...matte, vendor: null, profile: 'Generic PLA High Speed @Printer' }, 'PLA High Speed'],
+  ])('uses a variant only from a vendor profile name: %o', (settings, material) => {
+    expect(part([line], [], [settings]).filaments[0]!.missing!.material).toBe(material);
+  });
+  it('ignores a profile whose type differs from the sliced material', () => {
+    expect(part([line], [], [{ ...matte, type: 'PETG' }]).filaments[0]!.missing).toEqual({
+      vendor: null,
+      material: 'PLA',
+      colorHex: '#0000FF',
+      pricePerKg: null,
+    });
+  });
+  it('fills every line of the same missing filament and keeps choices made by the user', () => {
+    const parts = [part([line], []), part([line, { ...line, colorHex: '#FF0000' }], []), part([line], [])];
+    parts[2]!.filaments[0]!.filamentId = 'chosen';
+    assignCreatedFilament(parts, parts[0]!.filaments[0]!.missing!, 'new');
+    expect(parts.map((entry) => entry.filaments.map((item) => item.filamentId))).toEqual([
+      ['new'],
+      ['new', ''],
+      ['chosen'],
+    ]);
+  });
+  it('combines identical missing slots when spools are not tracked', () => {
+    expect(part([line, line], [], [matte], false).filaments).toHaveLength(1);
+    expect(part([line, line], [], [matte], true).filaments).toHaveLength(2);
+  });
+
+  it.each([
+    ['Synthetic Maker', 'maker'],
+    ['Unknown Maker', ''],
+  ])('opens the filament form prefilled for %s', async (vendor, manufacturerId) => {
+    registerEndpoint('/api/manufacturers', () => ({
+      items: [
+        { id: 'long', name: 'Synthetic Maker Pro', archivedAt: null },
+        { id: 'maker', name: 'synthetic maker', archivedAt: null },
+      ],
+      total: 2,
+      page: 1,
+      pageSize: 100,
+    }));
+    const wrapper = await mountSuspended(SlicedFilamentCreate, {
+      props: { missing: { vendor, material: 'PLA Matte', colorHex: '#0000FF', pricePerKg: '24.99' } },
+    });
+    await wrapper.get('button').trigger('click');
+    await vi.waitFor(() => expect(wrapper.findComponent(MasterDataDialog).exists()).toBe(true));
+    const dialog = wrapper.findComponent(MasterDataDialog);
+    expect(dialog.props()).toMatchObject({
+      resource: 'filaments',
+      manufacturerSuggestion: vendor,
+      defaults: { manufacturerId, material: 'PLA Matte', colorHex: '#0000FF', purchasePrice: '24.99' },
+    });
+    expect(dialog.props('notice')).toContain('1 kg');
+    await wrapper.setProps({ missing: { vendor, material: 'PLA', colorHex: '#0000FF', pricePerKg: null } });
+    expect(dialog.props('notice')).not.toContain('1 kg');
+    dialog.vm.$emit('saved', { id: 'new' });
+    expect(wrapper.emitted('created')).toEqual([['new']]);
+    wrapper.unmount();
   });
 });
 

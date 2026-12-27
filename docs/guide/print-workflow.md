@@ -68,8 +68,14 @@ sliced for. If you use another printer or change any setting, slice and export t
   Plates that were not exported are missing from the file and are not imported.
 - The printer and components chosen for the first part apply to all imported plates. If nothing is chosen and the
   inventory holds exactly one printer, that printer and its always-used components are selected.
-- A filament is selected only when its material and color identify exactly one inventory record. Otherwise the
-  field stays empty and shows the material and color reported by the slicer.
+- A filament is selected only when its material and color identify exactly one inventory record. Vendor profiles
+  also name the variant, so `PLA Matte` is not mistaken for `PLA Basic`. Otherwise the field stays empty and shows
+  what the slicer reported.
+- If no record matches, **Create missing filament** in the **Materials** step opens the filament form with
+  material, color, and price from the slicer profile. Its manufacturer is selected when a manufacturer of that name
+  exists; otherwise create it from the form. Add the color name and check the price, which applies to 1 kg and may
+  differ from what you paid. The new filament is then selected in every imported part that uses it and is
+  recognized by later imports.
 - With several hotends, the first one receives the whole duration. Split it yourself before continuing.
 - An empty first part is replaced. Once a filament is selected, imported plates are added after the existing parts.
 

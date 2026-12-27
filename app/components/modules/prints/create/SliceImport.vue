@@ -72,7 +72,7 @@ async function importFile(event: Event) {
   message.value = null;
   try {
     const plates = await readSliced3mf(file);
-    const printer = await readSlicedPrinterModel(file);
+    const settings = await readSlicerSettings(file);
     const [filaments, selection] = await Promise.all([loadFilaments(), loadSelection()]);
     // Only an untouched initial part is replaced; anything the user entered is kept.
     const replace = parts.length === 1 && parts[0]!.filaments.every((entry) => !entry.filamentId);
@@ -85,6 +85,7 @@ async function importFile(event: Event) {
       parts: plates.map((plate) =>
         createPartFromPlate(plate, filaments, {
           selection,
+          settings: settings.filaments,
           spoolManagementEnabled: spoolManagementEnabled.value,
         }),
       ),
@@ -94,7 +95,7 @@ async function importFile(event: Event) {
       color: 'success',
       text: [
         t('prints.import.done', { count: plates.length }),
-        printer && t('prints.import.slicedFor', { printer }),
+        settings.printerModel && t('prints.import.slicedFor', { printer: settings.printerModel }),
       ]
         .filter(Boolean)
         .join(' '),

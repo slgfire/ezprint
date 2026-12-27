@@ -1,4 +1,9 @@
-import { slicedPlatesSchema, slicedPrinterModelSchema, type SlicedPlate } from '#shared/schemas/sliced-file';
+import {
+  slicedPlatesSchema,
+  slicerSettingsSchema,
+  type SlicedPlate,
+  type SlicerSettings,
+} from '#shared/schemas/sliced-file';
 
 export type SlicedFileErrorCode = 'invalid' | 'notSliced';
 export class SlicedFileError extends Error {
@@ -23,6 +28,7 @@ export function parseSliceInfo(xml: string): SlicedPlate[] {
       filaments: children
         .filter((child) => child.tagName === 'filament')
         .map((child) => ({
+          id: child.getAttribute('id'),
           material: child.getAttribute('type') ?? '',
           colorHex: child.getAttribute('color'),
           usedGrams: child.getAttribute('used_g') ?? '',
@@ -46,13 +52,13 @@ export async function readSliced3mf(file: Blob): Promise<SlicedPlate[]> {
   return parseSliceInfo(xml);
 }
 
-/** Printer the values were estimated for. Shown as a hint only, so an unreadable entry is not an error. */
-export async function readSlicedPrinterModel(file: Blob): Promise<string | null> {
+/** Printer and filament profiles behind the estimate. They only add hints, so an unreadable entry is no error. */
+export async function readSlicerSettings(file: Blob): Promise<SlicerSettings> {
   try {
-    const settings = JSON.parse((await readZipTextEntry(file, 'Metadata/project_settings.config')) ?? '{}');
-    return slicedPrinterModelSchema.parse(settings.printer_model);
+    const settings = await readZipTextEntry(file, 'Metadata/project_settings.config');
+    return slicerSettingsSchema.parse(JSON.parse(settings ?? '{}'));
   } catch {
-    return null;
+    return { printerModel: null, filaments: [] };
   }
 }
 

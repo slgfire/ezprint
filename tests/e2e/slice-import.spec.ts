@@ -79,7 +79,18 @@ test('fills a multi-plate print from a sliced 3MF file', async ({ page }) => {
     `<plate><metadata key="index" value="${index}"/><metadata key="prediction" value="${seconds}"/>${lines}</plate>`;
   const pla = '<filament id="1" type="PLA" color="#0D0E0F" used_m="4.10" used_g="12.25"/>';
   const petg = '<filament id="2" type="PETG" color="#D0B0A0FF" used_m="3.50" used_g="10.50"/>';
-  const file = await createSliced3mf(`<config>${plate(1, 5400, pla + petg)}${plate(2, 1800, pla)}</config>`);
+  const missing = '<filament id="3" type="PLA" color="#A1B2C3" used_m="1.00" used_g="3.00"/>';
+  const file = await createSliced3mf(
+    `<config>${plate(1, 5400, pla + petg + missing)}${plate(2, 1800, pla + missing)}</config>`,
+    {
+      settings: {
+        filament_type: ['PLA', 'PETG', 'PLA'],
+        filament_vendor: ['Generic', 'Generic', 'Import maker'],
+        filament_settings_id: ['Generic PLA', 'Generic PETG', 'Import PLA Matte @Printer'],
+        filament_cost: ['20', '20', '24.99'],
+      },
+    },
+  );
 
   await page.goto('/prints?create=true');
   const dialog = page.getByRole('dialog');
@@ -105,7 +116,25 @@ test('fills a multi-plate print from a sliced 3MF file', async ({ page }) => {
   );
   await dialog.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(dialog.getByText('From slicer: PETG · #D0B0A0')).toBeVisible();
-  await expect(dialog.getByLabel('Spools', { exact: true })).toHaveText([/1000 g/, /^\s*$/, /1000 g/]);
+  // One new record has to serve both plates that use the missing filament.
+  const create = dialog.getByRole('button', { name: 'Create missing filament', exact: true });
+  await expect(create).toHaveCount(2);
+  await create.first().click();
+  const filamentForm = page.getByRole('dialog').filter({ hasText: 'Prefilled from the sliced file.' }).last();
+  await expect(filamentForm.getByLabel('Manufacturer', { exact: true })).toContainText('Import maker');
+  await expect(filamentForm.getByLabel('Material', { exact: false })).toHaveValue('PLA Matte');
+  await expect(filamentForm.getByLabel('Purchase price', { exact: false })).toHaveValue('24.99');
+  await filamentForm.getByLabel('Color name', { exact: false }).fill('Synthetic Fog');
+  await filamentForm.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(create).toHaveCount(0);
+  await expect(dialog.getByText('Import maker PLA Matte - Synthetic Fog')).toHaveCount(2);
+  await expect(dialog.getByLabel('Spools', { exact: true })).toHaveText([
+    /1000 g/,
+    /^\s*$/,
+    /1000 g/,
+    /1000 g/,
+    /1000 g/,
+  ]);
   await ambiguous;
   // Long spool codes must not push the imported weight out of the dialog.
   const weight = dialog.getByLabel('Used weight (g)', { exact: true }).first();
@@ -126,5 +155,8 @@ test('fills a multi-plate print from a sliced 3MF file', async ({ page }) => {
     draft.parts.map((part: { filamentUsages: { usedGrams: string }[] }) =>
       part.filamentUsages.map((line) => line.usedGrams),
     ),
-  ).toEqual([['12.25', '10.5'], ['12.25']]);
+  ).toEqual([
+    ['12.25', '10.5', '3'],
+    ['12.25', '3'],
+  ]);
 });

@@ -26,11 +26,25 @@ export const sliceInfo = `<?xml version="1.0" encoding="UTF-8"?>
   </plate>
 </config>`;
 
-export async function createSliced3mf(info: string | null = sliceInfo, options: { store?: boolean } = {}) {
+/** Per-filament settings; entry n belongs to the filament with id n + 1 in the slicing result. */
+export const projectSettings = {
+  printer_model: 'Synthetic Printer',
+  filament_type: ['PLA', 'PETG', 'PLA'],
+  filament_vendor: ['Synthetic Maker', 'Generic', 'Generic'],
+  filament_settings_id: ['Synthetic PLA Matte @Printer', 'Generic PETG @Printer', 'Generic PLA'],
+  filament_cost: ['24.99', '0', '20'],
+};
+
+export async function createSliced3mf(
+  info: string | null = sliceInfo,
+  options: { store?: boolean; settings?: object } = {},
+) {
   const archive = new ZipArchive({ store: options.store ?? false });
   archive.append('<model/>', { name: '3D/3dmodel.model' });
   if (info !== null) archive.append(info, { name: 'Metadata/slice_info.config' });
-  archive.append('{"printer_model":"Synthetic Printer"}', { name: 'Metadata/project_settings.config' });
+  archive.append(JSON.stringify(options.settings ?? { printer_model: 'Synthetic Printer' }), {
+    name: 'Metadata/project_settings.config',
+  });
   archive.append('G1 X0\n'.repeat(1000), { name: 'Metadata/plate_1.gcode' });
   const content = buffer(archive);
   await archive.finalize();
