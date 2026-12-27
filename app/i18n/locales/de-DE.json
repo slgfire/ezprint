@@ -259,7 +259,22 @@
     "costPerUnit": "Kosten pro Stück",
     "part": "Teildruck {number}",
     "addPart": "Teildruck hinzufügen",
-    "removePart": "Teildruck {number} entfernen"
+    "removePart": "Teildruck {number} entfernen",
+    "import": {
+      "label": "Geslicete 3MF-Datei importieren",
+      "help": "Aus Bambu Studio oder OrcaSlicer als geslicete Datei exportiert (.gcode.3mf). Übernimmt Dauer und Material pro Druckplatte; die Datei bleibt in deinem Browser.",
+      "done": "{count} Druckplatte(n) importiert. Bitte Drucker, Druckplatte und Filamente prüfen.",
+      "invalid": "Diese Datei konnte nicht als geslicete 3MF-Datei gelesen werden.",
+      "notSliced": "Diese Datei enthält kein Slicing-Ergebnis. Ein normal gespeichertes Projekt enthält keines: Slice die Druckplatten und exportiere sie im Slicer als geslicete Datei (.gcode.3mf).",
+      "failed": "Der Bestand konnte nicht geladen werden. Bitte erneut versuchen.",
+      "tooMany": "Ein Druck kann höchstens 100 Teildrucke enthalten.",
+      "slicedAs": "Aus dem Slicer: {filament}",
+      "slicedFor": "Die Werte wurden für {printer} gesliced und gelten nur für diesen Drucker und diese Einstellungen.",
+      "createFilament": "Fehlendes Filament anlegen",
+      "checkFilament": "Aus der geslicten Datei vorausgefüllt. Ergänze den Farbnamen und prüfe den Preis.",
+      "slicerPrice": "Der Preis stammt aus dem Slicer-Profil, gilt für 1 kg und muss nicht deinem Kaufpreis entsprechen.",
+      "slicerVendor": "Der Slicer nennt {vendor} als Hersteller."
+    }
   },
   "dashboard": {
     "period": "Berichtszeitraum",
@@ -351,6 +366,34 @@
     "outcomeUniqueUsageRequired": "Jeden Filamentverbrauch genau einmal angeben.",
     "outcomeCorrectionNoteRequired": "Die Korrektur begründen.",
     "integrationUrl": "Eine HTTP- oder HTTPS-URL ohne Zugangsdaten, Abfrageparameter oder Fragment eingeben."
+  },
+  "barcode": {
+    "title": "Barcode scannen",
+    "description": "Fotografiere den Barcode auf dem Filamentkarton oder gib seine Nummer ein.",
+    "camera": "Kamera öffnen",
+    "photo": "Foto aufnehmen oder auswählen",
+    "photoHelp": "Der Barcode sollte scharf und gut beleuchtet sein und das Bild möglichst ausfüllen. Das Foto bleibt in deinem Browser.",
+    "number": "Barcode-Nummer",
+    "lookup": "Suchen",
+    "several": "Es wurden mehrere Produktnummern gefunden. Wähle die deines Filaments.",
+    "otherOnly": "Es wurde nur eine Chargen- oder Versandnummer erkannt. Fotografiere den Produkt-Barcode mit 8, 12 oder 13 Ziffern unter den Strichen.",
+    "notFound": "Es wurde kein Barcode erkannt. Versuche ein näheres, schärferes Foto oder gib die Nummer unter den Strichen ein.",
+    "unreadable": "Dieses Bild konnte nicht gelesen werden. Versuche eine JPEG- oder PNG-Datei.",
+    "invalid": "Das ist keine gültige Barcode-Nummer. Prüfe, ob du dich vertippt hast.",
+    "known": "Schon in deinem Bestand: {name}",
+    "addSpool": "Spule hinzufügen",
+    "matches": "In der Filament-Datenbank gefunden",
+    "useMatch": "{name} anlegen",
+    "unknown": "Dieser Barcode ist noch nicht bekannt. Lege das Filament einmal an, danach erkennt ezPrint es wieder.",
+    "offline": "Die Filament-Datenbank ist gerade nicht erreichbar, deshalb gibt es keinen Vorschlag. Lege das Filament selbst an oder versuche es später noch einmal.",
+    "create": "Filament anlegen",
+    "assign": "Oder den Code einem vorhandenen Filament zuordnen",
+    "assignButton": "Zuordnen",
+    "saved": "{name} gespeichert. Du kannst den nächsten Karton scannen.",
+    "notice": "Material, Farbe und Gewicht stammen aus der von der Community gepflegten Open Filament Database. Ergänze den Preis und prüfe die Werte.",
+    "learnNotice": "Der Barcode {code} wird mit diesem Filament gespeichert.",
+    "vendor": "Hersteller laut Datenbank: {vendor}.",
+    "credit": "Filamentdaten von"
   },
   "spool": {
     "code": "Spulencode",

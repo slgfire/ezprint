@@ -6,6 +6,7 @@
           <CommonTableOptionsMenu v-model:include-archived="includeArchived" />
         </template>
         <template #create>
+          <ModulesFilamentsBarcodeScan v-if="resource === 'filaments'" @changed="refresh" />
           <CommonButtonsNew @click="startCreate" />
         </template>
       </CommonTableToolbar>

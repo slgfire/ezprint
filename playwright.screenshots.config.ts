@@ -8,6 +8,7 @@ const screenshotRoot =
 const databaseUrl = `file:${join(screenshotRoot, 'app.db')}`;
 const appPort = process.env.PRINT_COST_SCREENSHOT_APP_PORT ?? '3001';
 const integrationPort = process.env.PRINT_COST_SCREENSHOT_INTEGRATION_PORT ?? '3003';
+const catalogPort = process.env.PRINT_COST_SCREENSHOT_CATALOG_PORT ?? '3004';
 const appUrl = `http://127.0.0.1:${appPort}`;
 process.env.PRINT_COST_SCREENSHOT_ROOT = screenshotRoot;
 
@@ -47,6 +48,7 @@ export default defineConfig({
       SPOOLMAN_URL: `http://127.0.0.1:${integrationPort}`,
       SPOOLMAN_AUTHORIZATION: 'Bearer synthetic-secret',
       BAMBUBUDDY_URL: `http://127.0.0.1:${integrationPort}`,
+      FILAMENT_CATALOG_URL: `http://127.0.0.1:${catalogPort}`,
       BAMBUBUDDY_API_KEY: 'synthetic-key',
       NODE_ENV: 'test',
     },

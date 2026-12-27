@@ -30,3 +30,30 @@ filament name as a read-only summary derived from the selected manufacturer, mat
 
 Use the standard search, create, edit, archive, restore, and safe-delete actions. Archived filament remains visible
 in historical usages but is not available for a new calculation.
+
+## Scan a barcode
+
+Select **Scan barcode** on the filaments page and take a photo of the product barcode on the box, or type its number.
+On a phone or tablet, **Open camera** starts the rear camera directly. Signing in to a production deployment from a phone requires HTTPS, for example through a TLS reverse proxy.
+The photo is read in the browser and is not uploaded or stored.
+
+![Barcode dialog with a recognized filament box and its suggested filament](/screenshots/filament-barcode.jpg)
+
+| Filaments on a phone                                                                        | Barcode scan with the phone camera                                                                                     |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ![Filaments page on a phone with the Scan barcode button](/screenshots/filaments-phone.jpg) | ![Barcode dialog on a phone with the Open camera button and a recognized box](/screenshots/filament-barcode-phone.jpg) |
+
+- **Known code:** manufacturer, material, color, and net weight are suggested. Check them and add the purchase price;
+  barcodes never contain a price.
+- **Unknown code:** fill in the filament once, or assign the code to an existing filament. ezPrint recognizes the box
+  the next time.
+- **Filament already in your inventory:** with spool management enabled, add another spool directly.
+
+Only standardized product numbers (EAN, UPC, or GTIN) with a valid check digit are accepted. Batch and shipping codes
+differ from box to box, so they are ignored. If a photo is not recognized, move closer, avoid blur, or type the number
+printed below the bars.
+
+Suggestions come from the community-maintained [Open Filament Database](https://openfilamentdatabase.org). ezPrint
+downloads its complete list when you look up a code and refreshes it at most once a day, so there is nothing to
+maintain. Codes are looked up in that local copy, are never sent to the database, and stay available during an outage.
+Coverage varies by brand, and entries can be missing or wrong.

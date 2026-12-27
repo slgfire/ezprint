@@ -8,6 +8,7 @@
   >
     <template #body>
       <UAlert v-if="dialogError" class="mb-4" color="error" :description="dialogError" />
+      <UAlert v-if="notice" class="mb-4" color="info" variant="subtle" :description="notice" />
       <UForm :id="formId" :schema="formSchema" :state="form" class="grid gap-4 md:grid-cols-2" @submit="save">
         <UFormField v-if="resource !== 'filaments'" name="name" :label="t('master.name')" required>
           <UInput v-model="form.name" class="w-full" icon="i-tabler-tag" autofocus />
@@ -127,6 +128,7 @@
             <CommonEntitySelect
               v-model="form.manufacturerId"
               resource="manufacturers"
+              :defaults="{ name: manufacturerSuggestion ?? '' }"
               :aria-label="t('master.manufacturer')"
               @selected="manufacturerName = String($event?.name ?? '')"
             />
@@ -244,6 +246,9 @@ const props = defineProps<{
   resource: MasterDataResource;
   value?: MasterDataListItem | null;
   defaults?: Record<string, unknown>;
+  /** Name offered when the filament's manufacturer has to be created first. */
+  manufacturerSuggestion?: string;
+  notice?: string;
 }>();
 const emit = defineEmits<{ saved: [item: MasterDataListItem] }>();
 const open = defineModel<boolean>('open', { default: false });

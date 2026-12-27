@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { startFakeFilamentCatalog } from '../utils/fake-filament-catalog';
 import { assertSafeTestDatabaseUrl } from '../utils/test-database';
 import { createBackupFile, inspectBackupFile } from '../../scripts/database-backup';
 
@@ -18,6 +19,7 @@ assertSafeTestDatabaseUrl(databaseUrl, testRoot);
 const port = 34000 + (process.pid % 1000);
 const origin = `http://127.0.0.1:${port}`;
 const fake = await startFakeIntegrations();
+const fakeCatalog = await startFakeFilamentCatalog();
 const environment = {
   ...process.env,
   DATABASE_URL: databaseUrl,
@@ -27,6 +29,7 @@ const environment = {
   SPOOLMAN_AUTHORIZATION: 'Bearer synthetic-secret',
   BAMBUBUDDY_URL: fake.url,
   BAMBUBUDDY_API_KEY: 'synthetic-key',
+  FILAMENT_CATALOG_URL: fakeCatalog.url,
   NUXT_BACKUP_MAX_BYTES: '1048576',
 };
 
@@ -520,6 +523,60 @@ try {
     cookie,
   );
   check(deletedSpools.body.items.length === 0, 'Deleting an unused filament removes its opening spool.');
+
+  const lookup = (code: string) =>
+    json(`/api/filament-barcodes?code=${encodeURIComponent(code)}`, {}, cookie);
+  check(
+    (await json('/api/filament-barcodes?code=6975337032106')).response.status === 401,
+    'Lookups need a user.',
+  );
+  const catalogMatch = await lookup('06975337032106');
+  check(
+    catalogMatch.body.filament === null &&
+      catalogMatch.body.matches[0]?.manufacturer === 'Bambu Lab' &&
+      catalogMatch.body.matches[0]?.material === 'PLA Metal',
+    `Codes from the downloaded catalog must be suggested: ${JSON.stringify(catalogMatch.body)}`,
+  );
+  await lookup('036000291452');
+  check(fakeCatalog.state.requests === 1, 'The catalog must be downloaded once, not for every lookup.');
+  check((await lookup('6975337032107')).response.status === 422, 'A wrong check digit must be rejected.');
+  check((await lookup('AB12345678')).response.status === 422, 'Batch numbers are no product codes.');
+  const scanned = await json(
+    '/api/filaments',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        manufacturerId: filamentManufacturer.body.id,
+        material: 'PLA',
+        colorName: 'Scanned',
+        colorHex: '#123456',
+        purchasePrice: '20',
+        netWeightGrams: '1000',
+        barcode: '036000291452',
+      }),
+    },
+    cookie,
+  );
+  // The UPC-A code saved above and its EAN-13 spelling identify the same product.
+  check(
+    (await lookup('0036000291452')).body.filament?.id === scanned.body.id,
+    'A code saved with a new filament must be recognized.',
+  );
+  const assign = (filamentId: string) =>
+    json(
+      '/api/filament-barcodes',
+      { method: 'PUT', body: JSON.stringify({ code: '036000291452', filamentId }) },
+      cookie,
+    );
+  check((await assign('missing')).response.status === 422, 'Codes need an existing filament.');
+  check((await assign(filament.id)).response.ok, 'A code can be moved to another filament.');
+  check((await lookup('036000291452')).body.filament?.id === filament.id, 'The latest assignment wins.');
+  await assign(scanned.body.id);
+  const scannedDelete = await json(`/api/filaments/${scanned.body.id}`, { method: 'DELETE' }, cookie);
+  check(
+    scannedDelete.response.ok && (await lookup('036000291452')).body.filament === null,
+    'Deleting an unused filament also forgets its barcodes.',
+  );
 
   const payload = {
     name: 'Bracket',

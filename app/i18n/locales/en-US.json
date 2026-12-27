@@ -259,7 +259,22 @@
     "costPerUnit": "Cost per unit",
     "part": "Part {number}",
     "addPart": "Add print part",
-    "removePart": "Remove part {number}"
+    "removePart": "Remove part {number}",
+    "import": {
+      "label": "Import sliced 3MF file",
+      "help": "Exported from Bambu Studio or OrcaSlicer with “Export plate sliced file” (.gcode.3mf). Fills in duration and material for each plate; the file stays in your browser.",
+      "done": "Imported {count} plate(s). Check printer, build plate, and filaments.",
+      "invalid": "This file could not be read as a sliced 3MF file.",
+      "notSliced": "This file has no slicing result. A normally saved project does not contain one: slice the plates, then use “Export plate sliced file” or “Export all plate sliced file” in the slicer.",
+      "failed": "The inventory could not be loaded. Try again.",
+      "tooMany": "A print can contain at most 100 parts.",
+      "slicedAs": "From slicer: {filament}",
+      "slicedFor": "The values were sliced for {printer} and only apply to that printer and those settings.",
+      "createFilament": "Create missing filament",
+      "checkFilament": "Prefilled from the sliced file. Add the color name and check the price.",
+      "slicerPrice": "The price comes from the slicer profile, applies to 1 kg, and may not be what you paid.",
+      "slicerVendor": "The slicer names {vendor} as the manufacturer."
+    }
   },
   "dashboard": {
     "period": "Reporting period",
@@ -351,6 +366,34 @@
     "outcomeUniqueUsageRequired": "Enter every filament usage exactly once.",
     "outcomeCorrectionNoteRequired": "Explain the correction.",
     "integrationUrl": "Enter an HTTP or HTTPS URL without credentials, query parameters, or fragments."
+  },
+  "barcode": {
+    "title": "Scan barcode",
+    "description": "Photograph the barcode on the filament box or enter its number.",
+    "camera": "Open camera",
+    "photo": "Take or choose a photo",
+    "photoHelp": "The barcode should be sharp, well lit, and fill most of the picture. The photo stays in your browser.",
+    "number": "Barcode number",
+    "lookup": "Look up",
+    "several": "Several product numbers were found. Choose the one of your filament.",
+    "otherOnly": "Only a batch or shipping code was recognized. Photograph the product barcode, which has 8, 12, or 13 digits below the bars.",
+    "notFound": "No barcode was recognized. Try a closer, sharper photo or enter the number below the bars.",
+    "unreadable": "This image could not be read. Try a JPEG or PNG file.",
+    "invalid": "This is not a valid barcode number. Check for a mistyped digit.",
+    "known": "Already in your inventory: {name}",
+    "addSpool": "Add a spool",
+    "matches": "Found in the filament database",
+    "useMatch": "Create {name}",
+    "unknown": "This barcode is not known yet. Create the filament once and ezPrint will recognize it from then on.",
+    "offline": "The filament database cannot be reached right now, so there is no suggestion. Create the filament yourself or try again later.",
+    "create": "Create filament",
+    "assign": "Or assign the code to an existing filament",
+    "assignButton": "Assign",
+    "saved": "{name} saved. You can scan the next box.",
+    "notice": "Material, color, and weight come from the community-maintained Open Filament Database. Add the price and check the values.",
+    "learnNotice": "Barcode {code} will be saved with this filament.",
+    "vendor": "Manufacturer in the database: {vendor}.",
+    "credit": "Filament data from"
   },
   "spool": {
     "code": "Spool code",

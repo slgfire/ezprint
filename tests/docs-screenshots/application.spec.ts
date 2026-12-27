@@ -6,16 +6,19 @@ import { assertSafeTestDatabaseUrl } from '../utils/test-database';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { createSliced3mf } from '../utils/sliced-3mf';
+import { barcodePhoto } from '../utils/barcode-photo';
+import { startFakeFilamentCatalog } from '../utils/fake-filament-catalog';
 
 const appPort = process.env.PRINT_COST_SCREENSHOT_APP_PORT ?? '3001';
 const integrationPort = Number(process.env.PRINT_COST_SCREENSHOT_INTEGRATION_PORT ?? '3003');
+const catalogPort = Number(process.env.PRINT_COST_SCREENSHOT_CATALOG_PORT ?? '3004');
 const appUrl = `http://127.0.0.1:${appPort}`;
 const screenshotDirectory = resolve('docs/public/screenshots');
 const screenshotOptions = {
   animations: 'disabled' as const,
   caret: 'hide' as const,
   quality: 88,
-  scale: 'css' as const,
   type: 'jpeg' as const,
 };
 
@@ -37,12 +40,13 @@ async function api<T>(page: Page, path: string, method: 'POST' | 'PATCH', body?:
   );
 }
 
-async function capture(page: Page, name: string) {
+async function capture(page: Page, name: string, scale: 'css' | 'device' = 'css') {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);
   await page.screenshot({
     path: resolve(screenshotDirectory, name),
     ...screenshotOptions,
+    scale,
   });
 }
 
@@ -62,6 +66,33 @@ async function captureSignIn(browser: Browser) {
   await context.close();
 }
 
+async function captureOnPhone(page: Page, browser: Browser, photo: Buffer) {
+  const context = await browser.newContext({
+    baseURL: appUrl,
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'dark',
+    locale: 'en-US',
+    timezoneId: 'UTC',
+    storageState: await page.context().storageState(),
+  });
+  const phone = await context.newPage();
+  await phone.route('**/api/version-latest', (route) => route.fulfill({ json: { latest: null } }));
+  await phone.goto('/filaments');
+  await expect(phone.getByRole('button', { name: 'Scan barcode', exact: true })).toBeVisible();
+  await expect(phone.getByText('Polymaker PLA - Teal').first()).toBeVisible();
+  await capture(phone, 'filaments-phone.jpg', 'device');
+  await phone.getByRole('button', { name: 'Scan barcode', exact: true }).tap();
+  const chooser = phone.waitForEvent('filechooser');
+  await phone.getByRole('button', { name: 'Open camera', exact: true }).tap();
+  await (await chooser).setFiles({ name: 'box.jpg', mimeType: 'image/jpeg', buffer: photo });
+  await expect(phone.getByText('Bambu Lab PLA Metal')).toBeVisible();
+  await capture(phone, 'filament-barcode-phone.jpg', 'device');
+  await context.close();
+}
+
 async function selectOption(page: Page, label: string, option: string) {
   await page.getByLabel(label, { exact: true }).click();
   await page.getByRole('option', { name: option, exact: true }).click();
@@ -69,10 +100,15 @@ async function selectOption(page: Page, label: string, option: string) {
 }
 
 let fake: Awaited<ReturnType<typeof startFakeIntegrations>>;
+let catalog: Awaited<ReturnType<typeof startFakeFilamentCatalog>>;
 test.beforeAll(async () => {
   fake = await startFakeIntegrations(integrationPort);
+  catalog = await startFakeFilamentCatalog(catalogPort);
 });
-test.afterAll(() => fake?.close());
+test.afterAll(() => {
+  catalog?.close();
+  return fake?.close();
+});
 
 test('regenerates every application screenshot used by the documentation', async ({ page, browser }) => {
   mkdirSync(screenshotDirectory, { recursive: true });
@@ -303,6 +339,14 @@ test('regenerates every application screenshot used by the documentation', async
   await page.goto('/filaments');
   await expect(page.getByText('Polymaker PLA - Teal', { exact: true })).toBeVisible();
   await capture(page, 'filaments.jpg');
+  const boxPhoto = await barcodePhoto(browser, [{ text: '6975337032106', format: 'EAN13' }]);
+  await page.getByRole('button', { name: 'Scan barcode', exact: true }).click();
+  await page
+    .getByLabel('Take or choose a photo')
+    .setInputFiles({ name: 'box.jpg', mimeType: 'image/jpeg', buffer: boxPhoto });
+  await expect(page.getByText('Bambu Lab PLA Metal')).toBeVisible();
+  await capture(page, 'filament-barcode.jpg');
+  await captureOnPhone(page, browser, boxPhoto);
 
   await page.goto('/spools');
   await expect(page.locator('[data-table-toolbar]')).toBeVisible();
@@ -362,6 +406,15 @@ test('regenerates every application screenshot used by the documentation', async
   await page.goto('/prints?create=true');
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('New print', { exact: true })).toBeVisible();
+  await dialog.getByLabel('Import sliced 3MF file').setInputFiles({
+    name: 'Desk Organizer.gcode.3mf',
+    mimeType: 'model/3mf',
+    buffer: await createSliced3mf(),
+  });
+  await expect(dialog.getByText('Imported 2 plate(s).', { exact: false })).toBeVisible();
+  await capture(page, 'new-print-import.jpg');
+  await page.goto('/prints?create=true');
+  await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('');
   await dialog.getByLabel('Name', { exact: true }).fill('Architectural Lamp Preview');
   await dialog.getByLabel('Quantity', { exact: true }).fill('3');
   await dialog.getByLabel('Sales value', { exact: true }).fill('12');
@@ -498,9 +551,9 @@ test('regenerates every application screenshot used by the documentation', async
   germanText = germanText.replace(/\s+/g, ' ');
   expect(germanText).toContain('Keine Rechnung');
   expect(germanText).toContain('7,10');
-  await germanDocument.destroy();
+  await germanDocument.loadingTask.destroy();
   await api(page, '/api/auth/preferences', 'PATCH', { locale: 'en-US' });
-  await document.destroy();
+  await document.loadingTask.destroy();
   await page.goto(`/prints/${completed.id}`);
   await selectOption(page, 'Print outcome', 'Failed');
   await page.getByLabel('Failure reason', { exact: true }).fill('Synthetic adhesion failure');

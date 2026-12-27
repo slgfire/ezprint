@@ -31,6 +31,10 @@ services:
     volumes: [app-data:/data]
 ```
 
+Barcode suggestions need outbound HTTPS access to `api.openfilamentdatabase.org`. After a barcode lookup, the server
+downloads the public catalog (about 4 MB) at most once a day and stores it next to the database. Set
+`FILAMENT_CATALOG_URL` to another copy of the export, or to an empty value to turn the download off.
+
 No login secret is supplied through the environment. The first account is created in the browser. Protect port
 3000 with a firewall or TLS reverse proxy.
 
