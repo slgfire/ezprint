@@ -1,6 +1,6 @@
 import type { MasterDataListItem } from './master-data';
 
-/** Product from the bundled Open Filament Database extract. */
+/** Product from the Open Filament Database. */
 export interface FilamentBarcodeMatch {
   manufacturer: string;
   material: string;
@@ -14,4 +14,6 @@ export interface FilamentBarcodeResult {
   /** Active inventory record this code was saved for. */
   filament: MasterDataListItem | null;
   matches: FilamentBarcodeMatch[];
+  /** False until the catalog has been downloaded once. */
+  catalogAvailable: boolean;
 }

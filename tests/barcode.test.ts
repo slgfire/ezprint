@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { selectProductCodes } from '../app/utils/read-barcodes';
-import { isGtin, normalizeBarcode } from '../shared/utils/barcode';
+import { normalizeBarcode } from '../shared/utils/barcode';
 import { flattenLighting } from '../app/utils/flatten-lighting';
 
 describe('product barcodes', () => {
@@ -16,32 +15,20 @@ describe('product barcodes', () => {
     (code) => expect(normalizeBarcode(code)).toBeNull(),
   );
   it('prefers product numbers over other codes on the box', () => {
-    expect(selectProductCodes(['AB12345678', '6975337032106', '06975337032106'])).toEqual({
+    const label = ['AB12345678', '6975337032106'];
+    expect(selectProductCodes([label, ['06975337032106']], false)).toEqual({
       codes: ['6975337032106'],
       otherOnly: false,
     });
-    expect(selectProductCodes(['AB12345678'])).toEqual({ codes: [], otherOnly: true });
-    expect(selectProductCodes([])).toEqual({ codes: [], otherOnly: false });
+    expect(selectProductCodes([['AB12345678'], []], true)).toEqual({ codes: [], otherOnly: true });
+    expect(selectProductCodes([[], []], true)).toEqual({ codes: [], otherOnly: false });
   });
-});
-
-describe('bundled barcode catalog', () => {
-  const { entries } = JSON.parse(readFileSync('server/assets/filament-barcodes.json', 'utf8')) as {
-    entries: [string, string, string, string, string | null, number][];
-  };
-  it('holds only normalized codes and values the filament form accepts', () => {
-    expect(entries.length).toBeGreaterThan(5000);
-    const invalid = entries.filter(
-      ([code, brand, material, color, hex, grams]) =>
-        !isGtin(code) ||
-        normalizeBarcode(code) !== code ||
-        !brand ||
-        !material ||
-        !color ||
-        (hex !== null && !/^#[0-9A-F]{6}$/.test(hex)) ||
-        !(grams > 0),
-    );
-    expect(invalid).toEqual([]);
+  it('needs two matching readings, because a misread code can have a valid check digit', () => {
+    const [right, wrong] = ['6937285513588', '6937285413482'];
+    expect(selectProductCodes([[wrong]], false).codes).toEqual([]);
+    expect(selectProductCodes([[right, wrong], [right]], false).codes).toEqual([right]);
+    expect(selectProductCodes([[right], []], true).codes).toEqual([right]);
+    expect(selectProductCodes([[right], [wrong]], true).codes).toEqual([right, wrong]);
   });
 });
 

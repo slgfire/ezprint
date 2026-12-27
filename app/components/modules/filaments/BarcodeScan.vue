@@ -18,12 +18,34 @@
         <UAlert v-if="error" color="error" :description="error" />
         <UAlert v-if="message" color="success" variant="subtle" :description="message" />
 
+        <!-- Opens the rear camera directly. Desktop browsers ignore "capture", so only touch devices show it. -->
+        <div class="hidden pointer-coarse:block">
+          <UButton
+            block
+            size="xl"
+            icon="i-tabler-camera"
+            :label="t('barcode.camera')"
+            :loading="busy"
+            @click="camera?.click()"
+          />
+          <!-- eslint-disable-next-line vue/html-self-closing -->
+          <input
+            ref="camera"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            class="hidden"
+            tabindex="-1"
+            aria-hidden="true"
+            @change="readPhoto"
+          />
+        </div>
         <UFormField :label="t('barcode.photo')" :help="t('barcode.photoHelp')">
           <UInput
             type="file"
             accept="image/*"
             class="w-full"
-            icon="i-tabler-camera"
+            icon="i-tabler-photo"
             :loading="busy"
             :disabled="busy"
             @change="readPhoto"
@@ -112,7 +134,7 @@
               </p>
             </div>
             <template v-else>
-              <p class="text-sm">{{ t('barcode.unknown') }}</p>
+              <p class="text-sm">{{ t(result.catalogAvailable ? 'barcode.unknown' : 'barcode.offline') }}</p>
               <UButton icon="i-tabler-plus" :label="t('barcode.create')" @click="create()" />
             </template>
           </template>
@@ -167,6 +189,7 @@ import { normalizeBarcode } from '#shared/utils/barcode';
 const emit = defineEmits<{ changed: [] }>();
 const { t } = useI18n();
 const { enabled: spoolManagementEnabled, load: loadSpoolManagement } = useSpoolManagement();
+const camera = useTemplateRef<HTMLInputElement>('camera');
 const open = ref(false);
 const busy = ref(false);
 const error = ref('');

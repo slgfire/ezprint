@@ -355,6 +355,7 @@
   "barcode": {
     "title": "Barcode scannen",
     "description": "Fotografiere den Barcode auf dem Filamentkarton oder gib seine Nummer ein.",
+    "camera": "Kamera öffnen",
     "photo": "Foto aufnehmen oder auswählen",
     "photoHelp": "Der Barcode sollte scharf und gut beleuchtet sein und das Bild möglichst ausfüllen. Das Foto bleibt in deinem Browser.",
     "number": "Barcode-Nummer",
@@ -369,6 +370,7 @@
     "matches": "In der Filament-Datenbank gefunden",
     "useMatch": "{name} anlegen",
     "unknown": "Dieser Barcode ist noch nicht bekannt. Lege das Filament einmal an, danach erkennt ezPrint es wieder.",
+    "offline": "Die Filament-Datenbank ist gerade nicht erreichbar, deshalb gibt es keinen Vorschlag. Lege das Filament selbst an oder versuche es später noch einmal.",
     "create": "Filament anlegen",
     "assign": "Oder den Code einem vorhandenen Filament zuordnen",
     "assignButton": "Zuordnen",

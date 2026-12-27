@@ -10,6 +10,7 @@ registerEndpoint('/api/filament-barcodes', (event) => ({
   code: getQuery(event).code,
   filament: null,
   matches: [],
+  catalogAvailable: true,
 }));
 registerEndpoint('/api/filaments', () => ({ items: [], total: 0, page: 1, pageSize: 100 }));
 registerEndpoint('/api/settings/features', () => ({

@@ -75,8 +75,7 @@ accepts `{ status }` or `{ paid }`. Leaving `DRAFT` finalizes the cost snapshot,
 `DRAFT`, and `{ paid: true }` records a server-generated `paidAt` timestamp while `false` clears it. Authoritative
 schemas are in [`shared/schemas`](https://github.com/tobiaswaelde/ezprint/tree/main/shared/schemas).
 
-`GET /api/filament-barcodes?code=…` returns `{ code, filament, matches }`: the normalized code, the assigned filament or
-`null`, and suggestions from the bundled catalog. `PUT /api/filament-barcodes` takes `{ code, filamentId }` and replaces
+`GET /api/filament-barcodes?code=…` returns `{ code, filament, matches, catalogAvailable }`: the normalized code, the assigned filament or `null`, suggestions from the Open Filament Database for codes without an assigned filament, and whether that catalog could be loaded. `PUT /api/filament-barcodes` takes `{ code, filamentId }` and replaces
 an existing assignment. `POST /api/filaments` accepts an optional `barcode` that is assigned to the new filament. Codes
 must be GTIN-8, -12, -13, or -14 with a valid check digit.
 

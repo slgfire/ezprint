@@ -37,9 +37,19 @@ export interface BarcodeReading {
   otherOnly: boolean;
 }
 
-export function selectProductCodes(texts: string[]): BarcodeReading {
-  const codes = [...new Set(texts.map(normalizeBarcode).filter((code) => code !== null))];
-  return { codes, otherOnly: !codes.length && texts.length > 0 };
+/**
+ * A check digit misses every tenth misreading, and a wrong code would be remembered for good. Codes therefore need
+ * two matching readings with different settings. If the whole search ends with a single reading, it counts only
+ * when nothing contradicts it; otherwise the user chooses by the number printed on the box.
+ */
+export function selectProductCodes(readings: string[][], finished: boolean): BarcodeReading {
+  const votes = new Map<string, number>();
+  for (const texts of readings)
+    for (const code of new Set(texts.map(normalizeBarcode)))
+      if (code) votes.set(code, (votes.get(code) ?? 0) + 1);
+  const confirmed = [...votes.keys()].filter((code) => votes.get(code)! > 1);
+  const codes = confirmed.length || !finished ? confirmed : [...votes.keys()];
+  return { codes, otherOnly: !votes.size && readings.some((texts) => texts.length > 0) };
 }
 
 /**
@@ -62,7 +72,7 @@ export async function readBarcodes(file: Blob): Promise<BarcodeReading> {
   } catch {
     throw new UnreadableImageError();
   }
-  let otherOnly = false;
+  const readings: string[][] = [];
   try {
     for (const { maxSide, degrees } of PASSES) {
       // A larger pass brings nothing new when the photo itself is small.
@@ -71,20 +81,22 @@ export async function readBarcodes(file: Blob): Promise<BarcodeReading> {
       await new Promise((resolve) => setTimeout(resolve));
       const pixels = drawPixels(bitmap, maxSide, degrees);
       flattenLighting(pixels);
-      const results = await decode(pixels, {
-        formats: ['EAN13', 'EAN8', 'UPCA', 'ITF14', 'Code128', 'Code39'],
-        binarizer: 'GlobalHistogram',
-        tryHarder: true,
-        maxNumberOfSymbols: 16,
-      });
-      const found = selectProductCodes(
-        results.filter((result) => result.isValid).map((result) => result.text),
-      );
+      for (const binarizer of ['GlobalHistogram', 'FixedThreshold'] as const) {
+        const results = await decode(pixels, {
+          formats: ['EAN13', 'EAN8', 'UPCA', 'ITF14', 'Code128', 'Code39'],
+          binarizer,
+          tryHarder: true,
+          // Misreadings usually agree on only two to four lines of the picture.
+          minLineCount: 5,
+          maxNumberOfSymbols: 16,
+        });
+        readings.push(results.filter((result) => result.isValid).map((result) => result.text));
+      }
+      const found = selectProductCodes(readings, false);
       if (found.codes.length) return found;
-      otherOnly ||= found.otherOnly;
     }
   } finally {
     bitmap.close();
   }
-  return { codes: [], otherOnly };
+  return selectProductCodes(readings, true);
 }

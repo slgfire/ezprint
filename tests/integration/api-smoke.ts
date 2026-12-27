@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { startFakeFilamentCatalog } from '../utils/fake-filament-catalog';
 import { assertSafeTestDatabaseUrl } from '../utils/test-database';
 import { createBackupFile, inspectBackupFile } from '../../scripts/database-backup';
 
@@ -18,6 +19,7 @@ assertSafeTestDatabaseUrl(databaseUrl, testRoot);
 const port = 34000 + (process.pid % 1000);
 const origin = `http://127.0.0.1:${port}`;
 const fake = await startFakeIntegrations();
+const fakeCatalog = await startFakeFilamentCatalog();
 const environment = {
   ...process.env,
   DATABASE_URL: databaseUrl,
@@ -27,6 +29,7 @@ const environment = {
   SPOOLMAN_AUTHORIZATION: 'Bearer synthetic-secret',
   BAMBUBUDDY_URL: fake.url,
   BAMBUBUDDY_API_KEY: 'synthetic-key',
+  FILAMENT_CATALOG_URL: fakeCatalog.url,
   NUXT_BACKUP_MAX_BYTES: '1048576',
 };
 
@@ -532,8 +535,10 @@ try {
     catalogMatch.body.filament === null &&
       catalogMatch.body.matches[0]?.manufacturer === 'Bambu Lab' &&
       catalogMatch.body.matches[0]?.material === 'PLA Metal',
-    `The bundled catalog must be readable in production builds: ${JSON.stringify(catalogMatch.body)}`,
+    `Codes from the downloaded catalog must be suggested: ${JSON.stringify(catalogMatch.body)}`,
   );
+  await lookup('036000291452');
+  check(fakeCatalog.state.requests === 1, 'The catalog must be downloaded once, not for every lookup.');
   check((await lookup('6975337032107')).response.status === 422, 'A wrong check digit must be rejected.');
   check((await lookup('AB12345678')).response.status === 422, 'Batch numbers are no product codes.');
   const scanned = await json(

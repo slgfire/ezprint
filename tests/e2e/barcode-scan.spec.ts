@@ -34,6 +34,7 @@ test('creates and recognizes filaments from barcode photos', async ({ page, brow
   await page.goto('/filaments');
   await page.getByRole('button', { name: 'Scan barcode', exact: true }).click();
   const dialog = page.getByRole('dialog').first();
+  await expect(dialog.getByRole('button', { name: 'Open camera' })).toBeHidden();
   const photo = dialog.getByLabel('Take or choose a photo');
   const upload = async (...[codes, options]: ParametersAfterBrowser) =>
     photo.setInputFiles({
@@ -92,4 +93,29 @@ test('creates and recognizes filaments from barcode photos', async ({ page, brow
   await expect(
     dialog.getByText('Already in your inventory: Bambu Lab PLA Metal - Copper Brown'),
   ).toBeVisible();
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('opens the camera directly', async ({ page, browser }) => {
+    await page.goto('/login');
+    await page.getByLabel('E-Mail').fill('browser@example.test');
+    await page.getByLabel('Passwort').fill('browser-test-password-123');
+    await page.getByRole('button', { name: 'Anmelden' }).click();
+    await page.waitForURL((url) => url.pathname !== '/login');
+    await page.goto('/filaments');
+    await page.getByRole('button', { name: 'Scan barcode', exact: true }).tap();
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Open camera', exact: true }).tap();
+    const camera = await chooser;
+    expect(await camera.element().getAttribute('capture')).toBe('environment');
+    await camera.setFiles({
+      name: 'photo.jpg',
+      mimeType: 'image/jpeg',
+      buffer: await barcodePhoto(browser, [{ text: '6937285513588', format: 'EAN13' }]),
+    });
+    await expect(page.getByText('Bambu Lab PETG Matte')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
 });

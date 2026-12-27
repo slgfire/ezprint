@@ -34,6 +34,7 @@ in historical usages but is not available for a new calculation.
 ## Scan a barcode
 
 Select **Scan barcode** on the filaments page and take a photo of the product barcode on the box, or type its number.
+On a phone or tablet, **Open camera** starts the rear camera directly. This also works without HTTPS.
 The photo is read in the browser and is not uploaded or stored.
 
 - **Known code:** manufacturer, material, color, and net weight are suggested. Check them and add the purchase price;
@@ -46,5 +47,7 @@ Only standardized product numbers (EAN, UPC, or GTIN) with a valid check digit a
 differ from box to box, so they are ignored. If a photo is not recognized, move closer, avoid blur, or type the number
 printed below the bars.
 
-Suggestions come from a copy of the [Open Filament Database](https://openfilamentdatabase.org) bundled with ezPrint, so
-no internet connection is needed. Coverage varies by brand, and entries can be missing or outdated.
+Suggestions come from the community-maintained [Open Filament Database](https://openfilamentdatabase.org). ezPrint
+downloads its complete list when you look up a code and refreshes it at most once a day, so there is nothing to
+maintain. Codes are looked up in that local copy, are never sent to the database, and stay available during an outage.
+Coverage varies by brand, and entries can be missing or wrong.

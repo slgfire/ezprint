@@ -40,7 +40,6 @@
     "docs:check": "tsx scripts/check-docs.ts",
     "docs:screenshots": "playwright test --config playwright.screenshots.config.ts",
     "test:docs:e2e": "playwright test --config playwright.docs.config.ts",
-    "filament-barcodes:update": "tsx scripts/update-filament-barcodes.ts",
     "changeset": "changeset",
     "version": "changeset version && pnpm install --lockfile-only",
     "release": "changeset publish"

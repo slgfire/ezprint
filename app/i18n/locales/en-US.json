@@ -355,6 +355,7 @@
   "barcode": {
     "title": "Scan barcode",
     "description": "Photograph the barcode on the filament box or enter its number.",
+    "camera": "Open camera",
     "photo": "Take or choose a photo",
     "photoHelp": "The barcode should be sharp, well lit, and fill most of the picture. The photo stays in your browser.",
     "number": "Barcode number",
@@ -369,6 +370,7 @@
     "matches": "Found in the filament database",
     "useMatch": "Create {name}",
     "unknown": "This barcode is not known yet. Create the filament once and ezPrint will recognize it from then on.",
+    "offline": "The filament database cannot be reached right now, so there is no suggestion. Create the filament yourself or try again later.",
     "create": "Create filament",
     "assign": "Or assign the code to an existing filament",
     "assignButton": "Assign",
